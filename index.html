@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexaHerd AI | Smart Livestock Monitoring</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="site-header" id="firstHeader">
+    <div class="header-inner">
+      <a href="#" class="brand">NexaHerd AI</a>
+
+      <nav class="main-nav" aria-label="Primary">
+        <a href="#">Dairy</a>
+        <a href="#">Beef</a>
+        <a href="#">Our Farmers</a>
+        <a href="#">Resources</a>
+        <a href="#">About NexaHerd</a>
+      </nav>
+
+      <div class="header-actions">
+        <a href="#" class="login-link">Login</a>
+        <a href="#" class="chat-btn">Chat with Us</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="hero" id="heroSection">
+    <section class="hero-content">
+      <p>
+        NexaHerd AI helps farmers track livestock wellbeing in real time,
+        reduce losses, and make confident herd management decisions.
+      </p>
+      <a href="#" class="primary-cta">Explore Platform</a>
+    </section>
+  </main>
+
+  <section class="next-page">
+    <header class="second-header" id="secondHeader">
+      <div class="second-header-inner">
+        <a href="#" class="second-brand">NexaHerd technology</a>
+        <nav class="second-nav" aria-label="Secondary">
+          <a href="#" class="is-active" data-target="eartagSection">EarTag</a>
+          <a href="#" data-target="towerSection">The Tower</a>
+          <a href="#" data-target="appSection">The App</a>
+          <a href="#" data-target="intelligenceSection">The Intelligence</a>
+        </nav>
+      </div>
+    </header>
+    <section id="eartagSection" class="panel-section">
+      <section class="eartag-overview panel-content">
+        <h2>The Smart Ear Tag</h2>
+        <p class="overview-subtitle">Compact, durable, and intelligently designed</p>
+        <p>
+          The Smart Ear Tag is the foundation of the NexaHerd AI system; a compact, low-power, and ergonomically engineered device designed for continuous livestock monitoring. Built with durability and animal comfort in mind, it integrates advanced sensing technology within a lightweight form factor suitable for long-term deployment.
+        </p>
+      </section>
+      <div class="eartag-showcase panel-content">
+        <img src="public/eartag.png" alt="NexaHerd EarTag device" class="eartag-image">
+      </div>
+      <div class="eartag-details panel-content">
+        <article class="detail-item">
+          <h3>Engineered for durability</h3>
+          <p>Weather-resistant, dust-sealed, and solar-powered for year-round reliability.</p>
+        </article>
+        <article class="detail-item">
+          <h3>Designed for comfort</h3>
+          <p>Ergonomic fit with quick-adjust straps for easy, secure fitting.</p>
+        </article>
+        <article class="detail-item">
+          <h3>Artificial intelligence, built in</h3>
+          <p>Directional audio and vibration cues to guide animals in a way that is predictable and reliable.</p>
+        </article>
+      </div>
+    </section>
+    <section class="panel-section info-panel" id="towerSection">
+      <div class="panel-content">
+        <div class="tower-showcase">
+          <div class="tower-overlay">
+            <h2>The Tower</h2>
+            <p>Solar-powered and easy to install</p>
+            <p>The  Tower connects every collar across the farm, delivering extensive coverage. Built tough and easy to install, it runs independently of mobile networks keeping your system connected, no matter where you are in the world.</p>
+          </div>
+          <img src="public/tower.png" alt="NexaHerd tower" class="tower-image">
+        </div>
+      </div>
+    </section>
+    <section class="app-section panel-section" id="appSection">
+      <h2 class="panel-content">The App</h2>
+      <div class="app-showcase panel-content">
+        <img src="public/app.png" alt="NexaHerd mobile app interface" class="app-image">
+      </div>
+    </section>
+    <section class="panel-section info-panel" id="intelligenceSection">
+      <div class="panel-content">
+        <h2>The Intelligence</h2>
+        <p>Real-time analytics and behavior insights to support faster, better farm decisions.</p>
+        <a href="login.html" class="intelligence-login-btn">Login</a>
+      </div>
+    </section>
+  </section>
+  <script>
+    const firstHeader = document.getElementById("firstHeader");
+    const secondHeader = document.getElementById("secondHeader");
+    const heroSection = document.getElementById("heroSection");
+    const secondNavLinks = document.querySelectorAll(".second-nav a[data-target]");
+    const panelSections = document.querySelectorAll(".panel-section");
+    const panelContent = document.querySelectorAll(".panel-content");
+
+    function handleHeaderSwap() {
+      const scrollTop = window.scrollY;
+      const secondHeaderHeight = secondHeader.offsetHeight || 74;
+      const imageEndPoint = heroSection.offsetTop + heroSection.offsetHeight - secondHeaderHeight;
+
+      if (scrollTop > 8) {
+        firstHeader.classList.add("hide-header");
+      } else {
+        firstHeader.classList.remove("hide-header");
+      }
+
+      if (scrollTop >= imageEndPoint) {
+        secondHeader.classList.add("show-second-header");
+      } else {
+        secondHeader.classList.remove("show-second-header");
+      }
+    }
+
+    window.addEventListener("scroll", handleHeaderSwap);
+    window.addEventListener("resize", handleHeaderSwap);
+    handleHeaderSwap();
+
+    secondNavLinks.forEach((link) => {
+      link.addEventListener("click", (event) => {
+        event.preventDefault();
+        const target = document.getElementById(link.dataset.target);
+        if (target) {
+          target.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    });
+
+    const sectionObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        const activeId = entry.target.id;
+        secondNavLinks.forEach((link) => {
+          link.classList.toggle("is-active", link.dataset.target === activeId);
+        });
+      });
+    }, { threshold: 0.55 });
+
+    panelSections.forEach((section) => sectionObserver.observe(section));
+
+    const contentObserver = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("in-view");
+        }
+      });
+    }, { threshold: 0.2 });
+
+    panelContent.forEach((item) => contentObserver.observe(item));
+  </script>
+</body>
+</html>

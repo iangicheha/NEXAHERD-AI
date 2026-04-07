@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexaHerd | Intelligence Dashboard</title>
+  <style>
+    :root {
+      --bg: #f4faf6;
+      --card: #ffffff;
+      --text: #173327;
+      --muted: #5b7869;
+      --brand: #1f8f5f;
+      --brand-dark: #166847;
+      --border: #d7e7dd;
+      --danger: #c24141;
+      --warning: #b46d00;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: var(--text); background: var(--bg); }
+    .topbar { position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--border); }
+    .topbar-inner { max-width: 1260px; margin: 0 auto; min-height: 70px; padding: 0 22px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .brand-wrap h1 { margin: 0; font-size: 1.12rem; }
+    .brand-wrap p { margin: 2px 0 0; font-size: 0.84rem; color: var(--muted); }
+    .top-actions { display: flex; gap: 8px; }
+    .btn { text-decoration: none; border-radius: 999px; padding: 8px 13px; font-weight: 600; font-size: 0.9rem; border: 1px solid var(--border); color: var(--text); background: #fff; }
+    .btn.primary { background: var(--brand); color: #fff; border-color: var(--brand); }
+    .dashboard { max-width: 1260px; margin: 18px auto 30px; padding: 0 22px; display: grid; gap: 14px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); gap: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 14px; }
+    .stat-label { margin: 0 0 6px; color: var(--muted); font-size: 0.84rem; font-weight: 600; }
+    .stat-value { margin: 0; font-size: 1.42rem; font-weight: 700; }
+    .layout-grid { display: grid; grid-template-columns: 1.4fr 1fr; gap: 10px; }
+    .section-title { margin: 0 0 10px; font-size: 1.03rem; }
+    .bars { display: grid; gap: 8px; }
+    .bar-row { display: grid; grid-template-columns: 130px 1fr 52px; align-items: center; gap: 8px; font-size: 0.9rem; }
+    .bar { background: #e8f3ec; border-radius: 999px; overflow: hidden; height: 10px; }
+    .bar > span { display: block; height: 100%; background: linear-gradient(90deg, #23a36c, #1f8f5f); }
+    .alert-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 8px; }
+    .alert-item { border: 1px solid var(--border); border-radius: 10px; padding: 10px; background: #fcfffd; }
+    .alert-item strong { display: block; margin-bottom: 4px; font-size: 0.93rem; }
+    .alert-item span { color: var(--muted); font-size: 0.85rem; }
+    .danger strong { color: var(--danger); } .warning strong { color: var(--warning); }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .toolbar input, .toolbar select { border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; font-size: 0.9rem; background: #fff; color: var(--text); }
+    .table-wrap { overflow: auto; border: 1px solid var(--border); border-radius: 12px; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; background: #fff; }
+    thead { background: #f3faf6; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #edf4ef; font-size: 0.9rem; }
+    th { font-size: 0.83rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.3px; }
+    .tag { display: inline-block; border-radius: 999px; padding: 3px 8px; font-size: 0.76rem; font-weight: 700; }
+    .tag.female { background: #efe8ff; color: #5530a8; }
+    .tag.male { background: #e6f4ff; color: #1d5e9d; }
+    .tag.infant { background: #fff2db; color: #9a6000; }
+    .temp-normal { color: #1f8f5f; font-weight: 700; }
+    .temp-hot { color: #b42318; font-weight: 700; }
+    .milk { font-weight: 700; }
+    .footer-note { color: var(--muted); font-size: 0.82rem; margin-top: 8px; }
+    @media (max-width: 980px) {
+      .layout-grid { grid-template-columns: 1fr; }
+      .brand-wrap p { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand-wrap">
+        <h1>NexaHerd Intelligence Dashboard</h1>
+        <p>Real-time animal-level monitoring and herd analytics</p>
+      </div>
+      <div class="top-actions">
+        <a class="btn" href="index.html">Back To Site</a>
+        <a class="btn primary" href="login.html">Switch User</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="dashboard">
+    <section class="stats-grid" id="statsGrid"></section>
+
+    <section class="layout-grid">
+      <article class="card">
+        <h2 class="section-title">Average Milk Production (L/day)</h2>
+        <div class="bars" id="milkBars"></div>
+      </article>
+      <article class="card">
+        <h2 class="section-title">Recent Alerts</h2>
+        <ul class="alert-list" id="alertList"></ul>
+      </article>
+    </section>
+
+    <section class="card">
+      <h2 class="section-title">Cow Intelligence Table</h2>
+      <div class="toolbar">
+        <input id="searchInput" type="text" placeholder="Search by Cow ID">
+        <select id="sexFilter">
+          <option value="all">All Sex/Stage</option>
+          <option value="female">Female</option>
+          <option value="male">Male</option>
+          <option value="infant">Infant</option>
+        </select>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Cow ID</th>
+              <th>Age</th>
+              <th>Weight</th>
+              <th>Temperature</th>
+              <th>Sex/Stage</th>
+              <th>Last Bred</th>
+              <th>Milk Output</th>
+            </tr>
+          </thead>
+          <tbody id="cowTableBody"></tbody>
+        </table>
+      </div>
+      <p class="footer-note">Dashboard model tracks each tagged cow for age, weight, temperature, sex/stage, breeding history, and milk production.</p>
+    </section>
+  </main>
+
+  <script>
+    const cows = [
+      { id: "NH-001", age: "4y 2m", weight: "518 kg", temp: 38.5, sex: "female", lastBred: "2026-03-14", milk: 27.8 },
+      { id: "NH-014", age: "3y 6m", weight: "492 kg", temp: 38.9, sex: "female", lastBred: "2026-02-27", milk: 24.3 },
+      { id: "NH-022", age: "1y 3m", weight: "286 kg", temp: 39.2, sex: "infant", lastBred: "N/A", milk: 0.0 },
+      { id: "NH-033", age: "5y 0m", weight: "556 kg", temp: 38.4, sex: "female", lastBred: "2026-03-02", milk: 29.1 },
+      { id: "NH-041", age: "4y 8m", weight: "541 kg", temp: 39.6, sex: "male", lastBred: "N/A", milk: 0.0 },
+      { id: "NH-059", age: "2y 10m", weight: "438 kg", temp: 38.7, sex: "female", lastBred: "2026-01-30", milk: 21.6 },
+      { id: "NH-073", age: "3y 1m", weight: "466 kg", temp: 38.3, sex: "female", lastBred: "2026-03-09", milk: 23.4 },
+      { id: "NH-088", age: "6m", weight: "118 kg", temp: 39.1, sex: "infant", lastBred: "N/A", milk: 0.0 },
+      { id: "NH-104", age: "5y 4m", weight: "574 kg", temp: 38.8, sex: "female", lastBred: "2026-02-18", milk: 31.0 },
+      { id: "NH-117", age: "3y 9m", weight: "501 kg", temp: 38.6, sex: "male", lastBred: "N/A", milk: 0.0 }
+    ];
+
+    const alerts = [
+      { level: "danger", title: "High temperature detected", note: "NH-041 at 39.6 C - just now" },
+      { level: "warning", title: "Infant movement dropped", note: "NH-088 reduced movement in last 20 min" },
+      { level: "normal", title: "Milk output trend stable", note: "Last 24h variance within expected range" }
+    ];
+
+    const statsGrid = document.getElementById("statsGrid");
+    const alertList = document.getElementById("alertList");
+    const milkBars = document.getElementById("milkBars");
+    const cowTableBody = document.getElementById("cowTableBody");
+    const searchInput = document.getElementById("searchInput");
+    const sexFilter = document.getElementById("sexFilter");
+
+    function statCard(label, value) {
+      return `<article class="card"><p class="stat-label">${label}</p><p class="stat-value">${value}</p></article>`;
+    }
+
+    function renderStats(rows) {
+      const active = rows.length;
+      const avgTemp = (rows.reduce((a, c) => a + c.temp, 0) / (active || 1)).toFixed(1);
+      const avgWeight = Math.round(rows.reduce((a, c) => a + Number(c.weight.replace(" kg", "")), 0) / (active || 1));
+      const avgMilk = (rows.reduce((a, c) => a + c.milk, 0) / (active || 1)).toFixed(1);
+      const femaleCount = rows.filter((c) => c.sex === "female").length;
+
+      statsGrid.innerHTML = [
+        statCard("Tagged Cows", active),
+        statCard("Average Temperature", `${avgTemp} C`),
+        statCard("Average Weight", `${avgWeight} kg`),
+        statCard("Average Milk", `${avgMilk} L/day`),
+        statCard("Female Cows", femaleCount)
+      ].join("");
+    }
+
+    function renderAlerts() {
+      alertList.innerHTML = alerts.map((a) =>
+        `<li class="alert-item ${a.level === "normal" ? "" : a.level}">
+          <strong>${a.title}</strong>
+          <span>${a.note}</span>
+        </li>`
+      ).join("");
+    }
+
+    function renderMilkBars(rows) {
+      const top = rows
+        .filter((c) => c.milk > 0)
+        .sort((a, b) => b.milk - a.milk)
+        .slice(0, 5);
+      const max = top[0] ? top[0].milk : 1;
+      milkBars.innerHTML = top.map((c) =>
+        `<div class="bar-row">
+          <span>${c.id}</span>
+          <div class="bar"><span style="width:${(c.milk / max) * 100}%"></span></div>
+          <strong>${c.milk.toFixed(1)}</strong>
+        </div>`
+      ).join("");
+    }
+
+    function cowRow(c) {
+      const tempClass = c.temp >= 39.3 ? "temp-hot" : "temp-normal";
+      const stageLabel = c.sex.charAt(0).toUpperCase() + c.sex.slice(1);
+      return `<tr>
+        <td><strong>${c.id}</strong></td>
+        <td>${c.age}</td>
+        <td>${c.weight}</td>
+        <td class="${tempClass}">${c.temp.toFixed(1)} C</td>
+        <td><span class="tag ${c.sex}">${stageLabel}</span></td>
+        <td>${c.lastBred}</td>
+        <td class="milk">${c.milk.toFixed(1)} L/day</td>
+      </tr>`;
+    }
+
+    function applyFilters() {
+      const query = searchInput.value.trim().toLowerCase();
+      const sex = sexFilter.value;
+      const filtered = cows.filter((c) => {
+        const matchId = c.id.toLowerCase().includes(query);
+        const matchSex = sex === "all" || c.sex === sex;
+        return matchId && matchSex;
+      });
+      cowTableBody.innerHTML = filtered.map(cowRow).join("");
+      renderStats(filtered.length ? filtered : cows);
+      renderMilkBars(filtered.length ? filtered : cows);
+    }
+
+    searchInput.addEventListener("input", applyFilters);
+    sexFilter.addEventListener("change", applyFilters);
+
+    renderAlerts();
+    applyFilters();
+  </script>
+</body>
+</html>

@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>NexaHerd | Login</title>
+  <style>
+    :root {
+      --text: #173327;
+      --muted: #4e6a5c;
+      --brand: #1f8f5f;
+      --brand-dark: #166847;
+      --border: #d7e7dd;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: #f5faf7;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+
+    .login-card {
+      width: min(100%, 420px);
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 26px 22px;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 8px;
+      font-size: 1.6rem;
+    }
+
+    p {
+      margin: 0 0 18px;
+      color: var(--muted);
+    }
+
+    label {
+      display: block;
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin-bottom: 7px;
+    }
+
+    input {
+      width: 100%;
+      padding: 10px 11px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 0.96rem;
+    }
+
+    button {
+      width: 100%;
+      border: 0;
+      border-radius: 999px;
+      padding: 11px 14px;
+      background: var(--brand);
+      color: #ffffff;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: var(--brand-dark);
+    }
+
+    .login-message {
+      margin-top: 12px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      min-height: 20px;
+    }
+
+    .login-message.error {
+      color: #b42318;
+    }
+
+    .login-message.success {
+      color: #166847;
+    }
+  </style>
+</head>
+<body>
+  <main class="login-card">
+    <h1>Login</h1>
+    <p>Access NexaHerd intelligence dashboard.</p>
+    <form id="loginForm">
+      <label for="email">Email</label>
+      <input id="email" type="text" placeholder="Enter email" required>
+
+      <label for="password">Password</label>
+      <input id="password" type="password" placeholder="Enter password" required>
+
+      <button type="submit">Sign In</button>
+    </form>
+    <div id="loginMessage" class="login-message"></div>
+  </main>
+  <script>
+    const loginForm = document.getElementById("loginForm");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const loginMessage = document.getElementById("loginMessage");
+
+    loginForm.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+
+      if (email === "livestock" && password === "livestock") {
+        loginMessage.className = "login-message success";
+        loginMessage.textContent = "Login successful. Redirecting...";
+        setTimeout(() => {
+          window.location.href = "intelligence-dashboard.html";
+        }, 600);
+        return;
+      }
+
+      loginMessage.className = "login-message error";
+      loginMessage.textContent = "Invalid credentials. Use livestock / livestock.";
+    });
+  </script>
+</body>
+</html>
